@@ -1,39 +1,47 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import * as fs from 'fs';
 import * as path from 'path';
-import * as csv from 'csv-parser';
+import * as XLSX from 'xlsx';
+import PDFDocument from 'pdfkit';
 
 @Injectable()
 export class CsvService {
-  readCsvByColumns(filename: string): Promise<any[]> {
+  readXlsxByColumns(filename: string): Promise<{ name: string; email: string }[]> {
     const filePath = path.join(process.cwd(), 'uploads', filename);
 
     if (!fs.existsSync(filePath)) {
-      throw new NotFoundException('Archivo CSV no encontrado');
+      throw new NotFoundException('Archivo XLSX no encontrado');
     }
 
-    return new Promise((resolve, reject) => {
-      const results: any[] = [];
+    const workbook = XLSX.readFile(filePath);
+    const sheetName = workbook.SheetNames[0]; // Leer la primera hoja
+    const sheet = workbook.Sheets[sheetName];
+    const data = XLSX.utils.sheet_to_json(sheet);
 
-      fs.createReadStream(filePath)
-        .pipe(csv.default())
-        .on('data', (data) => {
+    // Extraer solo los campos 'name' y 'email'
+    const extractedData = data.map((row: any) => ({
+      name: row['name'] || 'N/A',
+      email: row['email'] || 'N/A',
+    }));
 
-          /**
-           * {
-           *   columna1: 'valor',
-           *   columna2: 'valor',
-           *   columna3: 'valor'
-           * }
-           */
-          results.push(data);
-        })
-        .on('end', () => {
-          resolve(results);
-        })
-        .on('error', (error) => {
-          reject(error);
-        });
+    // Imprimir una pequeña cantidad en consola
+    console.log('Datos extraídos:', extractedData.slice(0, 5));
+
+    return Promise.resolve(extractedData);
+  }
+
+  generatePdf(data: { name: string; email: string }[], outputPath: string): void {
+    const doc = new PDFDocument();
+    const stream = fs.createWriteStream(outputPath);
+    doc.pipe(stream);
+
+    doc.fontSize(16).text('Lista de Nombres y Correos', { align: 'center' });
+    doc.moveDown();
+
+    data.forEach((item, index) => {
+      doc.fontSize(12).text(`${index + 1}. Nombre: ${item.name}, Email: ${item.email}`);
     });
+
+    doc.end();
   }
 }
