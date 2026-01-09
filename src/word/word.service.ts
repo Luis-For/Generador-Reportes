@@ -9,7 +9,7 @@ export class WordService {
   generateWord(data: any): Buffer {
     const templatePath = path.join(
       process.cwd(),
-      'templates',
+      'src\template',
       'template-accesos.docx',
     );
 
@@ -27,7 +27,7 @@ export class WordService {
       type: 'nodebuffer',
       compression: 'DEFLATE',
     });
-
+    let x=2;
     return buffer;
   }
 }

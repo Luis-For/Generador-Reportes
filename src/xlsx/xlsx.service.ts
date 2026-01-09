@@ -1,118 +1,53 @@
 import { Injectable } from "@nestjs/common";
 import PDFDocument from "pdfkit";
 import fs from "fs";
-import path from "path";
-import * as XlsxReader from 'xlsx';
-
+/**
+ * Servicio para procesar archivos XLSX y generar un pdf a partir de los datos con una plantilla
+ */
 @Injectable()
 export class XlsxService {
-    generatePdf(data: any, outputPath: string, listOfData: Array<any>): string {
+    generatePdf(data: any, outputPath: string, listOfData: Array<any>):string {
+        //verificacion que es un array y no otro tipo de dato
         if (!Array.isArray(data)) {
             throw new Error('data no es un array');
-    }
+        }
 
-        const  docPdf=new PDFDocument();
+        if (!Array.isArray(listOfData)) {
+            throw new Error('listOfData no es un array');
+        }
+
+        //creando el ambiente de trabajo del pdf
+        const  docPdf=new PDFDocument({margin:0});
         const stream = fs.createWriteStream(outputPath);
         docPdf.pipe(stream);    
+        docPdf.lineGap(4);
+        docPdf.font('Helvetica-Bold');
 
-        //Agregar contenido al PDF
+        let y=90;   //variable para la posiciones de los elementos del texto en la posicion Y
+        let x=0;
 
-        //Titulo del documento
-        docPdf.fontSize(16).text('Lista de usuarios', { align: 'center' });  
-        docPdf.moveDown();
-/*
+        //iterando y asigando los datos
         data.forEach((item: any, index: number) => {
-            listOfData.forEach((header: any, key:number) => {
-                docPdf.fontSize(12).text(`${header}: ${item[header]}`);
-                            /*docPdf.fontSize(12).text(`${index+1}. ${JSON.stringify(item.listOfData[0])}`);
-            docPdf.fontSize(12).text(`${index+1}. ${JSON.stringify(item.listOfData[1])}`);
-            docPdf.fontSize(12).text(`${index+1}. ${JSON.stringify(item.listOfData[2])}`);
-            docPdf.fontSize(12).text(`${index+1}. ${JSON.stringify(item.listOfData[3])}`);*/
-    /*        }
-            );
-            docPdf.moveDown();
-        });*/
+            docPdf.image('src/assets/template-accesos_page-0001.jpg', 0,0,{ width: docPdf.page.width, height: docPdf.page.height,fontSize:52});
+            if (typeof item !== 'object' || item === null) return;
 
-        
-    data.forEach((item: any, index: number) => {
-        if (typeof item !== 'object' || item === null) return;
-
-        docPdf.fontSize(14).text(`Usuario ${index + 1}`);
-        docPdf.moveDown(0.5);
-
-        listOfData.forEach((header: string) => {
-            const value = item[header] ?? 'N/A';
-            docPdf.fontSize(12).text(`${header}: ${value}`);
+            listOfData.forEach((header: string, indexOfLine:number) => {
+                const value = item[header] ?? 'N/A';
+                indexOfLine<3? docPdf.fontSize(14).text(`${value}`, x, 90, { align: 'left' }).fontSize(12):docPdf.text(`${header}: ${value}`, 0, y, { align: 'center' });
+                console.log('Writing value:', value, 'length:', value.toString().length);
+                y += 20;
+                console.log(indexOfLine);
+                x=+value.toString().length*indexOfLine*2;
+                console.log('Y position:', y);
+                if(indexOfLine%2===0 && indexOfLine!==0 && indexOfLine>=2) y+=20;
+                if(indexOfLine===listOfData.length-1) y=90;
+            });
+            index<data.length-1 ? docPdf.addPage(): null;
+            console.log(index,'---',data.length);
         });
-
-        docPdf.moveDown();
-    });
-/*
-        listOfData.forEach((header: any, index: number) => {
-            docPdf.fontSize(13).text()
-            docPdf.fontSize(12).text(`${header}`, { underline: true });
-        }*/
-
         // Finalizar el documento y cerrandolo
         docPdf.end();
-        return "PDF generated from XLSX"+outputPath;    //documento mas su nombre
-    }
-
-    generatePdfTestGpt(data: any[], outputPath: string, listOfData: string[]): string {
-    const docPdf = new PDFDocument();
-    const stream = fs.createWriteStream(outputPath);
-    docPdf.pipe(stream);
-
-    docPdf.fontSize(16).text('Lista de usuarios', { align: 'center' });
-    docPdf.moveDown();
-
-    if (!Array.isArray(data)) {
-        throw new Error('data no es un array');
-    }
-
-    if (!Array.isArray(listOfData)) {
-        throw new Error('listOfData no es un array');
-    }
-
-    data.forEach((item: any, index: number) => {
-        if (typeof item !== 'object' || item === null) return;
-
-        docPdf.fontSize(14).text(`Usuario ${index + 1}`);
-        docPdf.moveDown(0.5);
-
-        listOfData.forEach((header: string) => {
-            const value = item[header] ?? 'N/A';
-            docPdf.fontSize(12).text(`${header}: ${value}`);
-        });
-
-        docPdf.moveDown();
-    });
-
-    docPdf.end();
-    return outputPath;
-}
-
-
-    //metodo en proceso
-    extractData(file: File): Object{
-        console.log(file);
-        return "Data extracted from XLSX";
-    }
-
-    //metodo para procesar el archivo xlsx
-    processXlsx(buffer: Buffer): any[] {
-        const workbook = XlsxReader.read(buffer, { type: 'buffer' });
-        const sheetName = workbook.SheetNames[0];
-        const sheet = workbook.Sheets[sheetName];
-        return XlsxReader.utils.sheet_to_json(sheet);
-
-        console.log(workbook);
-    }
-
-    //usar plantilla para generar el pdf
-    generatePdfWithTemplate(data: any, templatePath: string, outputPath: string): string {
-        //logica para usar plantilla
-        
-        return "PDF generated with template from XLSX";
+        //Documento finalizado mas su nombe
+        return "PDF generated from XLSX"+outputPath;    
     }
 }
