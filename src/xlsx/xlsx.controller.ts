@@ -11,10 +11,13 @@ export class XlsxController {
 
     @Post('upload')
     @UseInterceptors(FileInterceptor('file'))
-    async uploadXlsxFile(@UploadedFile() file: Express.Multer.File, listOfData: Array<string>) {
+    async uploadXlsxFile(@UploadedFile() file: Express.Multer.File, @Body('listOfData') listOfData: string) {
         if(!file) {
             throw new Error('No se recibió ningún archivo. Asegúrate de enviarlo con el campo "file".');
         }
+        //convertir el string a array
+        const parsedList = JSON.parse(listOfData)
+        console.log(listOfData);
 
         //const workbookData = XlsxReader.readFile(file.path);
         const workbook = XlsxReader.read(file.buffer, { type: 'buffer' });
@@ -26,12 +29,13 @@ export class XlsxController {
         const JsonData = XlsxReader.utils.sheet_to_json(sheet);
 
         //const outhPath = `./uploads/${file.filename.replace('.xlsx', '.pdf')}`;
-        //const outPath = `./uploads/${file.originalname.replace('.xlsx', '.pdf')}`;
-        //ruta de exportacion del archivo pdf
         const outPath = `./uploads/${file.originalname.replace('.xlsx', '.pdf')}`;
+        //ruta de exportacion del archivo pdf
+        //const outPath = `./uploads/${file.originalname.replace('.xlsx', '.pdf')}`;
 
 
-        this.excelService.generatePdf(JsonData, outPath, listOfData);
+        this.excelService.generatePdf(JsonData, outPath, parsedList);
+        //this.excelService.generatePdfTestGpt(JsonData, outPath, parsedList);
 
         return {
             fileName: file.originalname,
