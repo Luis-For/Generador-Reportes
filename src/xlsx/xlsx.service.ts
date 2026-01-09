@@ -6,10 +6,13 @@ import * as XlsxReader from 'xlsx';
 
 @Injectable()
 export class XlsxService {
-    generatePdf(data: any, outputPath: string): string {
+    generatePdf(data: any, outputPath: string, listOfData: Array<string>): string {
         const  docPdf=new PDFDocument();
         const stream = fs.createWriteStream(outputPath);
         docPdf.pipe(stream);    
+
+        //Agregar contenido al PDF
+
         //Titulo del documento
         docPdf.fontSize(16).text('Lista de usuarios', { align: 'center' });  
         docPdf.moveDown();
@@ -24,14 +27,16 @@ export class XlsxService {
 
         // Finalizar el documento y cerrandolo
         docPdf.end();
-        return "PDF generated from XLSX";
+        return "PDF generated from XLSX"+outputPath;    //documento mas su nombre
     }
 
+    //metodo en proceso
     extractData(file: File): Object{
         console.log(file);
         return "Data extracted from XLSX";
     }
 
+    //metodo para procesar el archivo xlsx
     processXlsx(buffer: Buffer): any[] {
         const workbook = XlsxReader.read(buffer, { type: 'buffer' });
         const sheetName = workbook.SheetNames[0];
