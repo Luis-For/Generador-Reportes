@@ -4,6 +4,11 @@
 // Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
+/*Commands for ejecute prisma:
+npx prisma studio - view dataBase
+npx prisma migrate dev --name creacion_de_tablas      -----> ejecuta prisma el schema
+*/
+
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
