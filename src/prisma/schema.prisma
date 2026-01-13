@@ -10,9 +10,10 @@ npx prisma migrate dev --name creacion_de_tablas      -----> ejecuta prisma el s
 */
 
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
   output   = "../generated/prisma"
   moduleFormat = "cjs"
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {

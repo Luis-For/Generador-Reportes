@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { UserCreateDto } from "./user.dto/user.create.dto";
 
 @Controller('user')
@@ -9,7 +9,8 @@ export class UserController{
     }
 
     @Post('register')
-    registerUser(){
-
+    @HttpCode(HttpStatus.FOUND)
+    registerUser(@Body() user:UserCreateDto){
+        return "jajas"
     }
 }

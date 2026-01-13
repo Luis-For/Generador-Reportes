@@ -1,15 +1,12 @@
 import {Injectable } from "@nestjs/common";
-import { PrismaService } from "src/prisma/migrations/prisma.service";
 import { UserCreateDto } from "./user.dto/user.create.dto";
-import {User} from "src/generated/prisma/client"
 import * as bcrypt from 'bcrypt';
-//import { Prisma } from "src/generated/prisma/browser";
+import { PrismaService } from "src/prisma/prisma.service";
+import { User } from '@prisma/client';
 
 @Injectable()
 export class UserService{
-    constructor(private prisma:PrismaService){
-        prisma.onModuleInit();
-    }
+    constructor(private readonly prisma:PrismaService){}
     //userData:Prisma.UserCreateInput
     async createUser(userData:UserCreateDto): Promise<User>{
         return this.prisma.user.create({
@@ -19,7 +16,7 @@ export class UserService{
                 email:userData.email,
                 sex:userData.sex,
                 password: await bcrypt.hash(userData.password, 10),
-                birthDay:new Date(userData.birthDay),
+                birthDate:new Date(userData.birthDay),
                 state: 'active',
                 confirmationCode:'1212121212',
                 confirmationCodeStatus:true,
@@ -32,14 +29,18 @@ export class UserService{
         });
     }
 
-    async findUserByEmail(userEmail: String): Promise<User | null>{
-        return this.prisma.findUnique(userEmail);
+    async findUserByEmail(email:string): Promise<User | null>{
+        return this.prisma.user.findUnique({
+            where: {
+                email
+            }
+        });
     }
 
     async findUsers(): Promise<User[] | null>{
-        return this.prisma.findMany({
+        return this.prisma.user.findMany({
             include: {
-                userRoles:{include:{role:true}}
+                userRoles:{include:{rol:true}}
             }
         });
     }
