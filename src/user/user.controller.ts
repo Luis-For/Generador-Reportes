@@ -13,8 +13,10 @@ export class UserController{
     }
 
     @Post('register')
-    @HttpCode(HttpStatus.FOUND)
+    @HttpCode(HttpStatus.FOUND) //CODIGO POR PROBAR Y DAR UNA RESPUESTA
     registerUser(@Body() user:UserCreateDto){
+        console.log("Tipo de password:", typeof process.env.POSTGRES_PASSWORD);
+        console.log("Valor del password:", process.env.POSTGRES_PASSWORD);
         return this.userService.createUser(user);
     }
-}
+}//SD
