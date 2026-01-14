@@ -1,0 +1,52 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "src/generated/prisma"
+  moduleFormat    = "cjs"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+//Users
+model User{
+  id Int @id @default(autoincrement()) 
+  firstName String
+  lastName String
+  email String @unique
+  sex String
+  password String
+  birthDate DateTime
+  state String @default("active")
+  confirmationCode String
+  confirmationCodeStatus Boolean @default(false)
+  userRoles UserRoles[]
+
+  @@map("users")
+}
+
+//Rol of empleoyed
+model Rol{
+  id BigInt @id @default(autoincrement()) 
+  rolName String @unique
+  userRoles UserRoles[]
+  @@map("roles")
+}
+
+//User x roles
+model UserRoles{
+  rolId BigInt 
+  userId BigInt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rol Rol @relation(fields: [rolId], references: [id], onDelete: NoAction)
+  @@id([rolId,userId])
+  @@map("user_roles")
+
+}

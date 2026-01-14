@@ -1,22 +1,28 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import { UserCreateDto } from "./user.dto/user.create.dto";
 import { UserService } from "./user.service";
+import { User } from "prisma/src/generated/prisma/client";
 
 @Controller('user')
 export class UserController{
 
     constructor(private readonly userService:UserService){}
 
-    @Get(':id')
+    @Get('useremail')
     getUser(@Param() email:string){
-
+        return this.userService.findUserByEmail(email);
     }
 
     @Post('register')
-    @HttpCode(HttpStatus.FOUND) //CODIGO POR PROBAR Y DAR UNA RESPUESTA
     registerUser(@Body() user:UserCreateDto){
-        console.log("Tipo de password:", typeof process.env.POSTGRES_PASSWORD);
-        console.log("Valor del password:", process.env.POSTGRES_PASSWORD);
+        //console.log(this.userService.findUserByEmail(user.email).)
         return this.userService.createUser(user);
     }
-}//SD
+
+    @Get('all-users')
+    async findAllUsers(): Promise<User[]> {
+        const users = await this.userService.findAllUsers();
+        console.log('Usuarios encontrados:', users);
+        return users;
+    }
+}
