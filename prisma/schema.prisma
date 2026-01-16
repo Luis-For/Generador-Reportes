@@ -5,48 +5,72 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client"
-  output   = "src/generated/prisma"
-  moduleFormat    = "cjs"
+  provider        = "prisma-client"
+  output          = "src/generated/prisma"
   previewFeatures = ["driverAdapters"]
+  moduleFormat    = "cjs"
 }
 
 datasource db {
   provider = "postgresql"
 }
 
-//Users
-model User{
-  id Int @id @default(autoincrement()) 
-  firstName String
-  lastName String
-  email String @unique
-  sex String
-  password String
-  birthDate DateTime
-  state String @default("active")
-  confirmationCode String
-  confirmationCodeStatus Boolean @default(false)
-  userRoles UserRoles[]
+model User {
+  userId                     Int      @id @default(autoincrement())
+  firstName              String       @db.VarChar(100)
+  lastName               String       @db.VarChar(100)
+  email                  String       @unique @db.VarChar(255)
+  sex                    String       @db.VarChar(10)
+  password               String       @db.VarChar(255)
+  birthDate              String       @db.VarChar(255)
+  state                  String       @default("active")
+  confirmationCode       String?      @db.VarChar(100)
+  confirmationCodeStatus Boolean      @default(false) @db.Boolean
+                        
+  //Manejo de fechas actuales
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?   
+
+  //relaciones
+  userRole             RolePermition[] 
+  sessions               Session[]
 
   @@map("users")
 }
 
-//Rol of empleoyed
-model Rol{
-  id BigInt @id @default(autoincrement()) 
-  rolName String @unique
-  userRoles UserRoles[]
+model Role {
+  roleId  Int       @id @default(autoincrement())
+  name    String       @unique
+  userRol RolePermition[] 
+
+  //fechas
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime? //esta es necesaria?
   @@map("roles")
 }
 
-//User x roles
-model UserRoles{
-  rolId BigInt 
-  userId BigInt
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  rol Rol @relation(fields: [rolId], references: [id], onDelete: NoAction)
-  @@id([rolId,userId])
-  @@map("user_roles")
+model RolePermition {
+  rolId  Int @db.Integer
+  userId Int @db.Integer
+  roles  Role @relation(fields: [rolId], references: [roleId], onDelete: NoAction)
+  users  User @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
+  @@id([rolId, userId])
+}
+
+model Session{
+  id           String   @id @default(uuid())
+  userId       Int      
+  refreshToken String   @unique
+  isRevoked     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  expiresAt    DateTime
+  ipAddress    String @db.VarChar(20)
+  
+  //relaciones
+  user User @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  
+  @@map("sessions")
 }

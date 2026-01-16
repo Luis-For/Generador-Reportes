@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
-import { UserCreateDto } from "./user.dto/user.create.dto";
+import { UserCreateDto } from "./user.dto/request/user.create.dto";
 import { UserService } from "./user.service";
 import { User } from "prisma/src/generated/prisma/client";
 

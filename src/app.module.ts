@@ -4,11 +4,12 @@ import { AppService } from './app.service';
 import { UserModule } from './user/user.module';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
+import { XlsxModule } from './xlsx/xlsx.module';
 @Module({
   // imports: [UserModule,ConfigModule.forRoot({
   //   isGlobal:true,
   // })],
-  imports: [UserModule,PrismaModule,ConfigModule.forRoot()],
+  imports: [XlsxModule,UserModule,PrismaModule,ConfigModule.forRoot()],
   controllers: [AppController],
   providers: [AppService],
 })

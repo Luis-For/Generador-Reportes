@@ -1,5 +1,5 @@
 import {ConflictException, Injectable, NotFoundException } from "@nestjs/common";
-import { UserCreateDto } from "./user.dto/user.create.dto";
+import { UserCreateDto } from "./user.dto/request/user.create.dto";
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from "src/prisma/prisma.service";
 //import { User } from '@prisma/client';
